@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import java.io.File
 
-class Dec03Test {
+class Dec03TestStep1 {
     val dec = Dec03()
 
     @Test

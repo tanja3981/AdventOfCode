@@ -47,6 +47,43 @@ class Dec03 {
         return countCorners / 2
     }
 
+    fun step2(input: List<String>): Long {
+        val hashes = getHashes(input)
+        val corners = hashes.toList()
+
+        var countCorners: Long = 0
+
+        for ((c1, element) in corners.withIndex()) {
+            val x1 = element.x
+            val y1 = element.y
+
+            for (c2 in c1 + 1 until corners.size) {
+                val x2 = corners[c2].x
+                val y2 = corners[c2].y
+
+                val dx = x2 - x1
+                val dy = y2 - y1
+
+                val x3 = x1 + x2 - dy
+                val y3 = y1 + y2 + dx
+                val x4 = x1 + x2 + dy
+                val y4 = y1 + y2 - dx
+
+                if (x3 % 2 != 0 || y3 % 2 != 0 || x4 % 2 != 0 || y4 % 2 != 0) {
+                    continue
+                }
+
+                if (hashes.contains(Corner(x3/2, y3/2))
+                    && hashes.contains(Corner(x4/2, y4/2))
+                ) {
+                    countCorners++
+                }
+            }
+        }
+
+        return countCorners / 2
+    }
+
     private fun getHashes(input: List<String>): HashSet<Corner> {
         val hashes = HashSet<Corner>()
         for ((lineNo, line) in input.withIndex()) {
