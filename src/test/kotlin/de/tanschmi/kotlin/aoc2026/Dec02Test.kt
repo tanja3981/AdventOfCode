@@ -55,11 +55,20 @@ class Dec02Test {
         assertEquals(3492, sum)
     }
 
+    @Test
+    fun step2() {
+        val file = File(ClassLoader.getSystemResource("2026/dec02.txt").file)
+        assertTrue(file.exists())
+        val lines = file.readText()
+        assertNotNull(lines)
+        val sum: Long = dec02.step2(lines)
+        assertEquals(5749, sum)
+    }
 
-//    @Test
-//    fun step2_exampleInput() {
-//        val program = "rybryb"
-//        val result = dec02.step2(program)
-//        assertEquals(32, result)
-//    }
+    @Test
+    fun step2_exampleInput() {
+        val program = "rybryb"
+        val result = dec02.step2(program)
+        assertEquals(32, result)
+    }
 }
