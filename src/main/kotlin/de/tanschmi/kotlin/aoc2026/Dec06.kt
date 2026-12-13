@@ -15,6 +15,94 @@ class Dec06 {
         return r
     }
 
+    fun step2(input: List<String>): Pair<Int, Int> {
+        return step2(input, 47 to 30, 29 to 59, 56 to 35)
+    }
+
+    fun step2(
+        input: List<String>,
+        target1: Pair<Int, Int>,
+        target2: Pair<Int, Int>,
+        target3: Pair<Int, Int>,
+        targetId: Int = 2026,
+    ): Pair<Int, Int> {
+        parseInput(input)
+        val sideLength = kotlin.math.sqrt(coords.size.toDouble()).toInt()
+
+        val corners = coords.filterValues { it.size == 2 }.keys
+        val transformations: List<(Int, Int) -> Pair<Int, Int>> = listOf(
+            { x, y -> x to y },
+            { x, y -> y to x },
+            { x, y -> -x to y },
+            { x, y -> x to -y },
+            { x, y -> -x to -y },
+            { x, y -> y to -x },
+            { x, y -> -y to x },
+            { x, y -> -y to -x },
+        )
+        for (corner in corners) {
+            val fromCorner = bfs(corner)
+            val adjacentCorners = corners.filter { it != corner && fromCorner[it] == sideLength - 1 }
+
+            if (adjacentCorners.size != 2) continue
+
+            for (axisX in adjacentCorners) {
+                val axisY = adjacentCorners.first { it != axisX }
+                val fromAxisX = bfs(axisX)
+                val fromAxisY = bfs(axisY)
+                val local = coords.keys.associateWith { id ->
+                    val x = (fromCorner[id]!! + fromAxisX[id]!! - (sideLength - 1)) / 2
+                    val y = (fromCorner[id]!! + fromAxisY[id]!! - (sideLength - 1)) / 2
+                    x to y
+                }
+
+                for (transform in transformations) {
+                    val position1 = local.getValue(1)
+                    val oriented1 = transform(position1.first, position1.second)
+                    val offsetX = target1.first - oriented1.first
+                    val offsetY = target1.second - oriented1.second
+
+                    val matches = listOf(1, 2, 3).all { id ->
+                        val position = local.getValue(id)
+                        val oriented = transform(position.first, position.second)
+                        val target = when (id) {
+                            1 -> target1
+                            2 -> target2
+                            else -> target3
+                        }
+                        oriented.first + offsetX == target.first &&
+                            oriented.second + offsetY == target.second
+                    }
+
+                    if (matches) {
+                        val position = local.getValue(targetId)
+                        val oriented = transform(position.first, position.second)
+                        return oriented.first + offsetX to oriented.second + offsetY
+                    }
+                }
+            }
+        }
+
+        error("Keine gültige Orientierung gefunden")
+    }
+
+    private fun bfs(start: Int): Map<Int, Int> {
+        val result = mutableMapOf(start to 0)
+        val queue = ArrayDeque<Int>()
+        queue.add(start)
+
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            for (neighbor in coords[current].orEmpty()) {
+                if (neighbor !in result) {
+                    result[neighbor] = result.getValue(current) + 1
+                    queue.add(neighbor)
+                }
+            }
+        }
+        return result
+    }
+
     fun baueErsteZeile(): Int {
         val N = sqrt(coords.size.toDouble()).toInt()
 
