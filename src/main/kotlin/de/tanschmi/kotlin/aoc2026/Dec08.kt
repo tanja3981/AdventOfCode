@@ -2,19 +2,42 @@ package de.tanschmi.kotlin.aoc2026
 
 class Dec08 {
 
-    fun step1(seed: String, start: Int, length: Int): String {
-        var password = seed
-        val requiredLength = start + length
-        var n = 0
-        while (password.length <= requiredLength) {
-            val substring = password.substring(n, 2 * n + 1)
-            password += substring.reversed()
-            println("step $n: $password")
-            n++
+    fun step1(seed: String, start: Int, length: Int): String =
+        step1(seed, start.toLong(), length)
+
+    fun step1(seed: String, start: Long, length: Int): String {
+        val end = start + length - 1
+        return (start - 1 until end)
+            .joinToString("") { position ->
+                charAt(seed, position).toString()
+            }
+    }
+
+    fun step2(seed: String, start: Int, length: Int): String {
+        return step1(seed, start + 100000000000000, length)
+    }
+
+    private fun charAt(seed: String, position: Long): Char {
+        if (position < seed.length) {
+            return seed[position.toInt()]
         }
 
-        val result = password.substring(start - 1, start + length - 1)
-        println("result: $result")
-        return result
+        var low = 0L
+        var high = 2_000_000_000L
+        while (low <= high) {
+            val n = (low + high) / 2
+            val blockStart = seed.length.toLong() + n * (n + 1) / 2
+            if (blockStart <= position) {
+                low = n + 1
+            } else {
+                high = n - 1
+            }
+        }
+
+        val n = high
+        val blockStart = seed.length.toLong() + n * (n + 1) / 2
+        val offset = position - blockStart
+        val sourcePosition = 2 * n - offset
+        return charAt(seed, sourcePosition)
     }
 }
